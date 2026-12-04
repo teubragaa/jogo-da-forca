@@ -37,6 +37,7 @@ public class ClientMain {
             }
         } catch (Exception e) {
             e.printStackTrace();
+            System.exit(1);
         }
     }
 }

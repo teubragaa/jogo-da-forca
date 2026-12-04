@@ -4,7 +4,7 @@ import java.util.Set;
 
 public class ViewConsole {
 
-    public static String formatarTela(String palavraOculta, Set<Character> letrasUsadas, int vidas, String jogadorDaVez, String mensagemStatus) {
+    public static String formatarTela(String palavraOculta, Set<Character> letrasUsadas, int vidas, String situacao, String mensagemStatus) {
         StringBuilder sb = new StringBuilder();
 
         if (mensagemStatus != null && !mensagemStatus.isEmpty()) {
@@ -15,7 +15,7 @@ public class ViewConsole {
         sb.append("Palavra: ").append(palavraOculta).append("\n");
         sb.append("Letras tentadas: ").append(letrasUsadas).append("\n");
         sb.append("Vidas restantes: ").append(vidas).append("\n");
-        sb.append(" VEZ DE: ").append(jogadorDaVez.toUpperCase()).append("\n");
+        sb.append("Situação: ").append(situacao).append("\n");
         sb.append("------------------------------------");
 
         return sb.toString();

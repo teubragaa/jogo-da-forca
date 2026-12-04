@@ -19,14 +19,18 @@ public class JogoForcaServerImpl extends UnicastRemoteObject implements JogoForc
 
     @Override
     public synchronized void registerClient(String username, JogoForcaClientInterface client) throws RemoteException {
+        try {
+            jogo.adicionarJogador(username);
+        } catch (IllegalStateException e) {
+            throw new RemoteException(e.getMessage());
+        }
         clients.put(username, client);
-        jogo.adicionarJogador(username);
 
         String tela = ViewConsole.formatarTela(
                 jogo.montarPalavraOculta(),
                 jogo.getLetrasUsadas(),
                 jogo.getVidas(),
-                jogo.getJogadorDaVez(),
+                jogo.getSituacao(),
                 username + " entrou no jogo!"
         );
 
@@ -42,7 +46,7 @@ public class JogoForcaServerImpl extends UnicastRemoteObject implements JogoForc
                     jogo.montarPalavraOculta(),
                     jogo.getLetrasUsadas(),
                     jogo.getVidas(),
-                    jogo.getJogadorDaVez(),
+                    jogo.getSituacao(),
                     username + " saiu do jogo."
             );
 
@@ -58,7 +62,7 @@ public class JogoForcaServerImpl extends UnicastRemoteObject implements JogoForc
                 jogo.montarPalavraOculta(),
                 jogo.getLetrasUsadas(),
                 jogo.getVidas(),
-                jogo.getJogadorDaVez(),
+                jogo.getSituacao(),
                 status
         );
 
@@ -71,6 +75,7 @@ public class JogoForcaServerImpl extends UnicastRemoteObject implements JogoForc
                 entry.getValue().receiveMessage(sender, msg);
             } catch (Exception e) {
                 clients.remove(entry.getKey());
+                jogo.removerJogador(entry.getKey());
             }
         }
     }

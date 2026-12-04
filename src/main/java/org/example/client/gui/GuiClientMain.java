@@ -52,7 +52,7 @@ public class GuiClientMain extends Application {
     private Label lblStatus;
     private final Map<Character, Button> teclas = new HashMap<>();
     private final Set<Character> letrasUsadas = new HashSet<>();
-    private boolean minhaVez = false;
+    private boolean podeJogar = false;
 
     public static void main(String[] args) {
         launch(args);
@@ -206,7 +206,7 @@ public class GuiClientMain extends Application {
     private void atualizarTela(String tela) {
         String palavra = "";
         String status = "";
-        String vez = "";
+        String situacao = "";
         int vidas = 6;
         Set<Character> letras = new HashSet<>();
 
@@ -231,20 +231,21 @@ public class GuiClientMain extends Application {
                 } catch (NumberFormatException ignorado) {
                     // mantém o valor anterior
                 }
-            } else if (l.startsWith("VEZ DE:")) {
-                vez = l.substring("VEZ DE:".length()).trim();
+            } else if (l.startsWith("Situação:")) {
+                situacao = l.substring("Situação:".length()).trim();
             }
         }
 
         letrasUsadas.clear();
         letrasUsadas.addAll(letras);
-        minhaVez = username != null && vez.equalsIgnoreCase(username);
+        podeJogar = situacao.equals("JOGANDO");
 
         lblPalavra.setText(palavra);
         lblLetras.setText("Letras tentadas: " + (letras.isEmpty() ? "-" : letras.toString()));
         lblVidas.setText("Vidas: " + Math.max(vidas, 0));
-        lblVez.setText(minhaVez ? "Sua vez!" : "Vez de: " + vez);
-        lblVez.setTextFill(minhaVez ? Color.FORESTGREEN : Color.BLACK);
+        lblVez.setText(podeJogar ? "Valendo! Escolha uma letra."
+                : situacao.equals("AGUARDANDO") ? "Aguardando o segundo jogador..." : situacao);
+        lblVez.setTextFill(podeJogar ? Color.FORESTGREEN : Color.BLACK);
         lblStatus.setText(status);
         desenharForca(vidas);
         atualizarTeclado();
@@ -252,7 +253,7 @@ public class GuiClientMain extends Application {
 
     private void atualizarTeclado() {
         for (Map.Entry<Character, Button> e : teclas.entrySet()) {
-            e.getValue().setDisable(!minhaVez || letrasUsadas.contains(e.getKey()));
+            e.getValue().setDisable(!podeJogar || letrasUsadas.contains(e.getKey()));
         }
     }
 

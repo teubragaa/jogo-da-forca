@@ -6,7 +6,7 @@ public class JogoForca {
     private final String palavraSecreta;
     private final Set<Character> letrasUsadas = new HashSet<>();
     private final List<String> jogadores = new ArrayList<>();
-    private int turnoAtual = 0;
+    private String vencedor = null;
     private int vidas = 6;
 
     public JogoForca(String palavraSecreta) {
@@ -14,42 +14,55 @@ public class JogoForca {
     }
 
     public synchronized void adicionarJogador(String username) {
-        if (!jogadores.contains(username)) {
-            jogadores.add(username);
+        if (jogadores.contains(username)) {
+            throw new IllegalStateException("Já existe um jogador com o nome " + username);
         }
+        if (jogadores.size() >= 2) {
+            throw new IllegalStateException("A sala já tem 2 jogadores.");
+        }
+        jogadores.add(username);
     }
 
     public synchronized void removerJogador(String username) {
         jogadores.remove(username);
-        if (!jogadores.isEmpty()) {
-            turnoAtual %= jogadores.size();
-        }
     }
 
+    // Sem turnos: qualquer jogador pode palpitar a qualquer momento.
     public synchronized String processarJogada(String sender, String palpite) {
-        if (jogadores.isEmpty()) return "Nenhum jogador na sala.";
-
-        String jogadorDaVez = jogadores.get(turnoAtual);
-        if (!sender.equalsIgnoreCase(jogadorDaVez)) {
-            return "⚠️ Calma " + sender + "! É a vez de " + jogadorDaVez;
-        }
+        if (!jogadores.contains(sender)) return "";
+        if (isFimDeJogo()) return "O jogo já terminou.";
+        if (jogadores.size() < 2) return "Aguarde o segundo jogador.";
 
         String texto = palpite.trim().toUpperCase();
-        if (texto.isEmpty()) return "";
+        if (texto.isEmpty() || !Character.isLetter(texto.charAt(0))) return "Digite uma letra.";
 
         char letra = texto.charAt(0);
+        if (!letrasUsadas.add(letra)) return "A letra '" + letra + "' já foi tentada.";
 
-        if (!letrasUsadas.contains(letra)) {
-            letrasUsadas.add(letra);
-            if (palavraSecreta.indexOf(letra) < 0) {
-                vidas--;
-            }
+        if (palavraSecreta.indexOf(letra) < 0) {
+            vidas--;
+        } else if (palavraDescoberta()) {
+            vencedor = sender;
         }
-
-        // Alterna o turno para o próximo jogador
-        turnoAtual = (turnoAtual + 1) % jogadores.size();
-
         return "Palpite de " + sender + ": '" + letra + "'";
+    }
+
+    private boolean palavraDescoberta() {
+        for (char c : palavraSecreta.toCharArray()) {
+            if (!letrasUsadas.contains(c)) return false;
+        }
+        return true;
+    }
+
+    public synchronized boolean isFimDeJogo() {
+        return vencedor != null || vidas <= 0;
+    }
+
+    public synchronized String getSituacao() {
+        if (vencedor != null) return "VITÓRIA de " + vencedor + "!";
+        if (vidas <= 0) return "DERROTA! A palavra era " + palavraSecreta;
+        if (jogadores.size() < 2) return "AGUARDANDO";
+        return "JOGANDO";
     }
 
     public String montarPalavraOculta() {
@@ -58,10 +71,6 @@ public class JogoForca {
             sb.append(letrasUsadas.contains(c) ? c + " " : "_ ");
         }
         return sb.toString().trim();
-    }
-
-    public String getJogadorDaVez() {
-        return jogadores.isEmpty() ? "" : jogadores.get(turnoAtual);
     }
 
     public int getVidas() {
